@@ -75,9 +75,9 @@ test_node_manifest_declares_agent_commands() {
   ')" || return 1
 
   grep -Fxq 'opencode-ai|1.18.20|opencode' <<<"$output" || return 1
-  grep -Fxq '@openai/codex|0.149.0|codex' <<<"$output" || return 1
+  grep -Fxq '@openai/codex|0.171.0|codex' <<<"$output" || return 1
   grep -Fxq 'opencode-ai|1.18.20' <<<"$package_output" || return 1
-  grep -Fxq '@openai/codex|0.149.0' <<<"$package_output"
+  grep -Fxq '@openai/codex|0.171.0' <<<"$package_output"
 }
 
 test_node_module_publishes_agent_commands() {

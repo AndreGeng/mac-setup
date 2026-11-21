@@ -334,7 +334,7 @@ test_node_module_installs_pinned_bun_runtime() {
     'bin_dir="$(cd "$(dirname "$0")" && pwd)"' \
     'case "$*" in' \
     '  "install -g opencode-ai@1.19.6") command_name=opencode ;;' \
-    '  "install -g @openai/codex@0.149.0") command_name=codex ;;' \
+    '  "install -g @openai/codex@0.171.0") command_name=codex ;;' \
     '  *) command_name="" ;;' \
     'esac' \
     'if [[ -n "$command_name" ]]; then' \
