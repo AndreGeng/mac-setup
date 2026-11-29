@@ -1,7 +1,20 @@
 return {
   {
-    -- extend %
-    'andymass/vim-matchup'
+    'andymass/vim-matchup',
+    config = function()
+      vim.keymap.set('n', '%', function()
+        local filetype = vim.bo.filetype
+        if vim.v.count == 0 and (filetype == 'typescript' or filetype == 'typescriptreact') then
+          local column = vim.fn.col('.')
+          local character = vim.api.nvim_get_current_line():sub(column, column)
+          if character == '{' or character == '}' then
+            -- Match method braces directly instead of stopping at return statements.
+            return '%'
+          end
+        end
+        return '<Plug>(matchup-%)'
+      end, { expr = true, silent = true, desc = 'Jump to matching delimiter' })
+    end,
   },
   {
     -- auto rename closing HTML/XML tags
