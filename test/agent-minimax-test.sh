@@ -15,12 +15,28 @@ for target in opencode pi; do
     bash "$ROOT_DIR/modules/agents.sh" --add-minimax-m4 --only "$target"
 done
 jq -e '.model == "custom/default" and .provider.custom.name == "Local" and
-  .provider["Mify-MiniMax"].models["MiniMax-M4"].modalities.input == ["text", "image"]' \
+  .provider["Mify-MiniMax"].models["minimax/MiniMax-M4"].modalities.input == ["text", "image"]' \
   "$model_opencode" >/dev/null
 jq -e '.providers.custom.models[0].id == "local" and
   .providers["mify-minimax"].baseUrl == "https://openai.example.invalid" and
+  .providers["mify-minimax"].models[0].id == "minimax/MiniMax-M4" and
   .providers["mify-minimax"].models[0].input == ["text", "image"]' "$model_pi" >/dev/null
+cp "$model_opencode" "$model_home/minimax-opencode.json"
 cp "$model_pi" "$model_home/minimax-pi.json"
+old_models='.provider["Mify-MiniMax"].models'
+jq "$old_models |= with_entries(.key = \"MiniMax-M4\")" \
+  "$model_opencode" >"$model_home/legacy-opencode.json"
+jq '.providers["mify-minimax"].models[0].id = "MiniMax-M4"' \
+  "$model_pi" >"$model_home/legacy-pi.json"
+cp "$model_home/legacy-opencode.json" "$model_opencode"
+cp "$model_home/legacy-pi.json" "$model_pi"
+for target in opencode pi; do
+  HOME="$model_home" MIFY_API_URL="https://openai.example.invalid" \
+    bash "$ROOT_DIR/modules/agents.sh" --add-minimax-m4 --only "$target"
+done
+cmp "$model_opencode" "$model_home/minimax-opencode.json"
+cmp "$model_pi" "$model_home/minimax-pi.json"
+
 HOME="$model_home" MIFY_API_URL="https://openai.example.invalid" \
   bash "$ROOT_DIR/modules/agents.sh" --add-minimax-m4 --only pi
 cmp "$model_pi" "$model_home/minimax-pi.json"

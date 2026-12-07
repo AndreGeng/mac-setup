@@ -102,9 +102,11 @@ bash modules/agents.sh --add-minimax-m4 --only opencode
 bash modules/agents.sh --add-minimax-m4 --only pi
 ```
 
-Select `Mify-MiniMax/MiniMax-M4` in OpenCode or `mify-minimax/MiniMax-M4` in Pi.
+Select `Mify-MiniMax/minimax/MiniMax-M4` in OpenCode or
+`mify-minimax/minimax/MiniMax-M4` in Pi.
 Both entries accept text and image input. The command preserves the default model
-and existing providers, and refuses to replace a conflicting MiniMax provider.
+and existing providers. It updates the previous managed MiniMax entry and refuses
+to replace a conflicting MiniMax provider.
 
 Conflicting managed-link paths are never replaced implicitly. Inspect the reported owner and
 contents, then opt in to a timestamped backup and link repair:

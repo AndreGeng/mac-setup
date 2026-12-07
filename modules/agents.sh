@@ -537,7 +537,12 @@ add_minimax_m4() (
         then . else error("invalid provider map") end
       | ($template[0][$group][$provider]
          | if $group == "providers" then .baseUrl = $url else . end) as $entry
+      | ($entry | if $group == "providers"
+          then .models[0].id = "MiniMax-M4"
+          else .models |= with_entries(.key = "MiniMax-M4")
+          end) as $legacy
       | if .[$group][$provider] == null or .[$group][$provider] == $entry
+          or .[$group][$provider] == $legacy
         then .[$group][$provider] = $entry
         else error("conflicting provider")
         end' "$path" >"$temporary" 2>/dev/null; then

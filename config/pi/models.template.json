@@ -15,7 +15,7 @@
       "apiKey": "$MIFY_API_TEAM_KEY",
       "models": [
         {
-          "id": "MiniMax-M4",
+          "id": "minimax/MiniMax-M4",
           "name": "MiniMax-M4",
           "reasoning": true,
           "input": ["text", "image"],
