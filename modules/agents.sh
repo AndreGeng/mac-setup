@@ -40,6 +40,7 @@ Modes:
   --remove-reme    Remove repository-managed ReMe runtime files and links.
   --remove-feishu-mcp  Remove only the retired OpenCode Feishu MCP entry.
   --add-minimax-m4  Add the Mify MiniMax-M4 provider to existing OpenCode or Pi settings.
+  --set-minimax-default  Set the installed Mify MiniMax-M4 model as the local default.
   --repair-opencode-deps  Restore pinned dependencies for existing OCX plugins (network).
 
 Options:
@@ -83,6 +84,10 @@ while [[ $# -gt 0 ]]; do
     ;;
   --add-minimax-m4)
     set_mode add-minimax-m4
+    shift
+    ;;
+  --set-minimax-default)
+    set_mode set-minimax-default
     shift
     ;;
   --repair-opencode-deps)
@@ -553,6 +558,48 @@ add_minimax_m4() (
     mv -f "$temporary" "$path" || return 1
   fi
   log "MiniMax-M4 is configured for $TARGET" "$GREEN"
+)
+
+set_minimax_default() (
+  local model="minimax/MiniMax-M4"
+  local path registry update temporary
+  case "$TARGET" in
+  opencode)
+    path="$HOME/.config/opencode/opencode.json"
+    registry="$path"
+    update='select(($registry[0].provider["Mify-MiniMax"].models[$model] | type) == "object")
+      | .model = ("Mify-MiniMax/" + $model)'
+    ;;
+  pi)
+    path="$HOME/.pi/agent/settings.json"
+    registry="$HOME/.pi/agent/models.json"
+    update='select(any($registry[0].providers["mify-minimax"].models[]?; .id == $model))
+      | .defaultProvider = "mify-minimax"
+      | .defaultModel = $model'
+    ;;
+  *)
+    log "--set-minimax-default requires --only opencode or --only pi" "$RED"
+    return 1
+    ;;
+  esac
+  if [[ ! -f "$path" || -L "$path" || ! -f "$registry" ]] ||
+    ! command -v jq >/dev/null 2>&1; then
+    log "Setting the default requires jq and existing settings and model files: $path" "$RED"
+    return 1
+  fi
+
+  temporary="$(mktemp "$path.tmp.XXXXXX")"
+  trap 'rm -f "$temporary"' EXIT
+  if ! jq -es --slurpfile registry "$registry" --arg model "$model" \
+    "select(length == 1 and (.[0] | type) == \"object\") | .[0] | $update" \
+    "$path" >"$temporary" 2>/dev/null; then
+    log "Invalid settings or MiniMax-M4 is not registered for $TARGET" "$RED"
+    return 1
+  fi
+  if ! cmp -s "$temporary" "$path"; then
+    mv -f "$temporary" "$path" || return 1
+  fi
+  log "MiniMax-M4 is the default model for $TARGET" "$GREEN"
 )
 
 reme_python_available() {
@@ -1643,6 +1690,11 @@ fi
 
 if [[ "$MODE" == "add-minimax-m4" ]]; then
   add_minimax_m4
+  return 0 2>/dev/null || exit 0
+fi
+
+if [[ "$MODE" == "set-minimax-default" ]]; then
+  set_minimax_default
   return 0 2>/dev/null || exit 0
 fi
 

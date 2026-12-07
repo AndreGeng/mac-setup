@@ -51,4 +51,23 @@ if HOME="$model_home" MIFY_API_URL="https://openai.example.invalid" \
 fi
 cmp "$model_pi" "$model_home/conflict.json"
 
+cp "$model_home/minimax-pi.json" "$model_pi"
+settings_pi="$model_home/.pi/agent/settings.json"
+printf '%s\n' '{"defaultModel":"local","theme":"dark","defaultThinkingLevel":"high"}' >"$settings_pi"
+cp "$model_pi" "$model_home/registered-pi.json"
+printf '%s\n' '{"providers":{}}' >"$model_pi"
+if HOME="$model_home" bash "$ROOT_DIR/modules/agents.sh" --set-minimax-default --only pi; then
+  printf 'Expected setting a missing model as default to fail.\n' >&2
+  exit 1
+fi
+jq -e '.defaultModel == "local"' "$settings_pi" >/dev/null
+mv "$model_home/registered-pi.json" "$model_pi"
+for target in opencode pi; do
+  HOME="$model_home" bash "$ROOT_DIR/modules/agents.sh" --set-minimax-default --only "$target"
+done
+jq -e '.model == "Mify-MiniMax/minimax/MiniMax-M4"' "$model_opencode" >/dev/null
+jq -e '.defaultProvider == "mify-minimax" and .defaultModel == "minimax/MiniMax-M4" and
+  .theme == "dark" and .defaultThinkingLevel == "high"' "$settings_pi" >/dev/null
+cmp "$model_pi" "$model_home/minimax-pi.json"
+
 printf 'MiniMax-M4 configuration tests passed.\n'

@@ -108,6 +108,13 @@ Both entries accept text and image input. The command preserves the default mode
 and existing providers. It updates the previous managed MiniMax entry and refuses
 to replace a conflicting MiniMax provider.
 
+To make the installed Mify MiniMax-M4 model the local default for new sessions, run:
+
+```bash
+bash modules/agents.sh --set-minimax-default --only opencode
+bash modules/agents.sh --set-minimax-default --only pi
+```
+
 Conflicting managed-link paths are never replaced implicitly. Inspect the reported owner and
 contents, then opt in to a timestamped backup and link repair:
 
