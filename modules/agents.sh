@@ -39,6 +39,7 @@ Modes:
   --audit          Check installation, links, permissions, and sensitive config.
   --remove-reme    Remove repository-managed ReMe runtime files and links.
   --remove-feishu-mcp  Remove only the retired OpenCode Feishu MCP entry.
+  --add-minimax-m4  Add the Mify MiniMax-M4 provider to existing OpenCode or Pi settings.
   --repair-opencode-deps  Restore pinned dependencies for existing OCX plugins (network).
 
 Options:
@@ -78,6 +79,10 @@ while [[ $# -gt 0 ]]; do
     ;;
   --remove-feishu-mcp)
     set_mode remove-feishu-mcp
+    shift
+    ;;
+  --add-minimax-m4)
+    set_mode add-minimax-m4
     shift
     ;;
   --repair-opencode-deps)
@@ -486,12 +491,64 @@ render_pi_models() {
     --arg openai_url "$MIFY_API_URL" \
     --arg anthropic_url "$MIFY_API_ANTHROPIC_URL" \
     '.providers["mify-openai"].baseUrl = $openai_url
+      | .providers["mify-minimax"].baseUrl = $openai_url
       | .providers.anthropic.baseUrl = $anthropic_url' \
     "$REPO_ROOT/config/pi/models.template.json" >"$tmp"
   install_agent_template "$tmp" "$dest" 600
   rm -f "$tmp"
   trap - RETURN
 }
+
+add_minimax_m4() (
+  local path template provider group temporary
+  case "$TARGET" in
+  opencode)
+    path="$HOME/.config/opencode/opencode.json"
+    template="$REPO_ROOT/config/opencode/opencode.json"
+    group=provider
+    provider=Mify-MiniMax
+    ;;
+  pi)
+    path="$HOME/.pi/agent/models.json"
+    template="$REPO_ROOT/config/pi/models.template.json"
+    group=providers
+    provider=mify-minimax
+    ;;
+  *)
+    log "--add-minimax-m4 requires --only opencode or --only pi" "$RED"
+    return 1
+    ;;
+  esac
+  if [[ -z "${MIFY_API_URL:-}" ]]; then
+    log "MIFY_API_URL is required for MiniMax-M4" "$RED"
+    return 1
+  fi
+  if [[ ! -f "$path" || -L "$path" ]] || ! command -v jq >/dev/null 2>&1; then
+    log "MiniMax-M4 requires jq and an existing regular config file: $path" "$RED"
+    return 1
+  fi
+
+  temporary="$(mktemp "$path.tmp.XXXXXX")"
+  trap 'rm -f "$temporary"' EXIT
+  if ! jq -es --slurpfile template "$template" --arg group "$group" \
+    --arg provider "$provider" --arg url "$MIFY_API_URL" '
+      if length != 1 or (.[0] | type) != "object" then error("invalid config") else .[0] end
+      | if .[$group] == null or (.[$group] | type) == "object"
+        then . else error("invalid provider map") end
+      | ($template[0][$group][$provider]
+         | if $group == "providers" then .baseUrl = $url else . end) as $entry
+      | if .[$group][$provider] == null or .[$group][$provider] == $entry
+        then .[$group][$provider] = $entry
+        else error("conflicting provider")
+        end' "$path" >"$temporary" 2>/dev/null; then
+    log "Invalid config or conflicting MiniMax provider: $path" "$RED"
+    return 1
+  fi
+  if ! cmp -s "$temporary" "$path"; then
+    mv -f "$temporary" "$path" || return 1
+  fi
+  log "MiniMax-M4 is configured for $TARGET" "$GREEN"
+)
 
 reme_python_available() {
   if [[ "$REME_PYTHON" == */* ]]; then
@@ -1576,6 +1633,11 @@ fi
 
 if [[ "$MODE" == "remove-feishu-mcp" ]]; then
   remove_feishu_mcp
+  return 0 2>/dev/null || exit 0
+fi
+
+if [[ "$MODE" == "add-minimax-m4" ]]; then
+  add_minimax_m4
   return 0 2>/dev/null || exit 0
 fi
 

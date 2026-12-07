@@ -9,6 +9,26 @@
         { "id": "ppio/pa/claude-opus-4-8", "reasoning": true, "input": ["text", "image"] }
       ]
     },
+    "mify-minimax": {
+      "baseUrl": "__MIFY_API_URL__",
+      "api": "openai-completions",
+      "apiKey": "$MIFY_API_TEAM_KEY",
+      "models": [
+        {
+          "id": "MiniMax-M4",
+          "name": "MiniMax-M4",
+          "reasoning": true,
+          "input": ["text", "image"],
+          "contextWindow": 1000000,
+          "maxTokens": 262144,
+          "compat": {
+            "supportsDeveloperRole": false,
+            "supportsReasoningEffort": false,
+            "maxTokensField": "max_tokens"
+          }
+        }
+      ]
+    },
     "mify-openai": {
       "baseUrl": "__MIFY_API_URL__",
       "api": "openai-completions",

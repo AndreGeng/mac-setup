@@ -94,6 +94,18 @@ Force creates a timestamped backup before replacement. If the current target app
 a literal credential, the entire apply operation stops before modifying any file or creating a
 backup. Migrate and revoke the credential first.
 
+To add the Mify MiniMax-M4 provider to an existing configuration, load the Mify
+environment and run the command for each tool you use.
+
+```bash
+bash modules/agents.sh --add-minimax-m4 --only opencode
+bash modules/agents.sh --add-minimax-m4 --only pi
+```
+
+Select `Mify-MiniMax/MiniMax-M4` in OpenCode or `mify-minimax/MiniMax-M4` in Pi.
+Both entries accept text and image input. The command preserves the default model
+and existing providers, and refuses to replace a conflicting MiniMax provider.
+
 Conflicting managed-link paths are never replaced implicitly. Inspect the reported owner and
 contents, then opt in to a timestamped backup and link repair:
 

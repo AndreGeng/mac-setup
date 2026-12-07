@@ -159,6 +159,32 @@
         "baseURL": "{env:MIFY_API_URL}"
       }
     },
+    "Mify-MiniMax": {
+      "models": {
+        "MiniMax-M4": {
+          "attachment": true,
+          "interleaved": {
+            "field": "reasoning_content"
+          },
+          "limit": {
+            "context": 1000000,
+            "output": 262144
+          },
+          "modalities": {
+            "input": ["text", "image"],
+            "output": ["text"]
+          },
+          "name": "MiniMax-M4",
+          "reasoning": true
+        }
+      },
+      "name": "Mify-MiniMax",
+      "npm": "@ai-sdk/openai-compatible",
+      "options": {
+        "apiKey": "{env:MIFY_API_TEAM_KEY}",
+        "baseURL": "{env:MIFY_API_URL}"
+      }
+    },
     "Mify-OpenAI": {
       "models": {
         "ppio/pa/gpt-5.5": {
