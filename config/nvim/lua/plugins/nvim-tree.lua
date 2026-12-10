@@ -32,6 +32,10 @@ return {
         return
       end
       if stat.type == "directory" then
+        -- Keep the editing window empty when opening a directory in the sidebar.
+        if vim.fn.argc() == 1 and vim.fn.isdirectory(vim.api.nvim_buf_get_name(0)) == 1 then
+          vim.cmd.enew()
+        end
         api.tree.open({ path = arg, find_file = false })
       else
         local dir = vim.fn.fnamemodify(arg, ":h")
