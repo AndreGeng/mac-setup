@@ -81,7 +81,7 @@ test_manifest_pins_official_neovim_release() {
   ROOT_DIR="$ROOT_DIR" bash -c '
     source "$ROOT_DIR/lib/bootstrap-manifest.sh"
     validate_neovim_bootstrap_manifest "$ROOT_DIR"
-    [[ "$(neovim_bootstrap_version "$ROOT_DIR")" == "0.12.4" ]]
+    [[ "$(neovim_bootstrap_version "$ROOT_DIR")" == "0.13.0" ]]
   ' >/dev/null 2>&1 || return 1
 
   python3 - "$manifest" <<'PY'
@@ -97,24 +97,24 @@ for line in pathlib.Path(sys.argv[1]).read_text(encoding="utf-8").splitlines():
 
 expected = {
     ("linux", "arm64"): (
-        "0.12.4",
+        "0.13.0",
         "nvim-linux-arm64.tar.gz",
-        "ceb7e88c6b681f0515d135dcdfad54f5eb4373b25ce6172197cd9a69c758063f",
+        "2b7008f7f7dbf794b5d9e9a21422d629b4e46df98954b67eca1e0700c21f98b8",
     ),
     ("linux", "x64"): (
-        "0.12.4",
+        "0.13.0",
         "nvim-linux-x86_64.tar.gz",
-        "012bf3fcac5ade43914df3f174668bf64d05e049a4f032a388c027b1ebd78628",
+        "c5729f72f4e1928b5a986237f6b9e0751471724734389c3d6110dab857a805a0",
     ),
     ("macos", "arm64"): (
-        "0.12.4",
+        "0.13.0",
         "nvim-macos-arm64.tar.gz",
-        "51ab83afa66d663627c2ab1be43209b0f4e81360d4598b53efaa4d8195f24c89",
+        "e7370c530d093f0e3091fb49a0251f541bfa2dcadc09f39acc78521e0f011c47",
     ),
     ("macos", "x64"): (
-        "0.12.4",
+        "0.13.0",
         "nvim-macos-x86_64.tar.gz",
-        "03fe16f8dd9f1e9eaf52d5e294913a39917b9e2faea30d7fb0fb385fbd36fe59",
+        "3762e9267659514fd361f3bed754be47ac28b416c4fa83098c88ff2a286eee79",
     ),
 }
 if records != expected:
@@ -261,7 +261,7 @@ test_installer_replaces_old_neovim_with_pinned_runtime() {
   local expected_sha256
   mkdir -p "$home/.local/bin" "$fixture_root/nvim-linux-x86_64/bin"
   write_fake_nvim "$home/.local/bin/nvim" 0.10.4
-  write_fake_nvim "$fixture_root/nvim-linux-x86_64/bin/nvim" 0.12.4
+  write_fake_nvim "$fixture_root/nvim-linux-x86_64/bin/nvim" 0.13.0
   tar -czf "$fixture" -C "$fixture_root" nvim-linux-x86_64 || return 1
   expected_sha256="$(ROOT_DIR="$ROOT_DIR" FIXTURE="$fixture" bash -c '
     source "$ROOT_DIR/lib/utils.sh"
@@ -275,7 +275,7 @@ test_installer_replaces_old_neovim_with_pinned_runtime() {
         [[ "${1:-}" == "-m" ]] && printf "%s\n" x86_64 || printf "%s\n" Linux
       }
       neovim_bootstrap_record() {
-        printf "%s|%s|%s\n" 0.12.4 nvim-linux-x86_64.tar.gz "$EXPECTED_SHA256"
+        printf "%s|%s|%s\n" 0.13.0 nvim-linux-x86_64.tar.gz "$EXPECTED_SHA256"
       }
       curl() {
         local argument output_path="" take_next=false
@@ -293,8 +293,8 @@ test_installer_replaces_old_neovim_with_pinned_runtime() {
     ' >/dev/null 2>&1 || return 1
 
   [[ -L "$home/.local/bin/nvim" ]] || return 1
-  [[ "$("$home/.local/bin/nvim" --version | head -n 1)" == 'NVIM v0.12.4' ]] || return 1
-  [[ -x "$home/.local/share/neovim/versions/0.12.4/bin/nvim" ]]
+  [[ "$("$home/.local/bin/nvim" --version | head -n 1)" == 'NVIM v0.13.0' ]] || return 1
+  [[ -x "$home/.local/share/neovim/versions/0.13.0/bin/nvim" ]]
 }
 
 test_checksum_failure_preserves_existing_neovim() {
@@ -305,7 +305,7 @@ test_checksum_failure_preserves_existing_neovim() {
     "$fixture_root/nvim-linux-x86_64/bin"
   write_fake_nvim "$home/.local/share/neovim/versions/0.11.7/bin/nvim" 0.11.7
   ln -s "$home/.local/share/neovim/versions/0.11.7/bin/nvim" "$home/.local/bin/nvim"
-  write_fake_nvim "$fixture_root/nvim-linux-x86_64/bin/nvim" 0.12.4
+  write_fake_nvim "$fixture_root/nvim-linux-x86_64/bin/nvim" 0.13.0
   tar -czf "$fixture" -C "$fixture_root" nvim-linux-x86_64 || return 1
 
   ROOT_DIR="$ROOT_DIR" HOME="$home" FIXTURE="$fixture" bash -c '
@@ -315,7 +315,7 @@ test_checksum_failure_preserves_existing_neovim() {
       [[ "${1:-}" == "-m" ]] && printf "%s\n" x86_64 || printf "%s\n" Linux
     }
     neovim_bootstrap_record() {
-      printf "%s|%s|%s\n" 0.12.4 nvim-linux-x86_64.tar.gz \
+      printf "%s|%s|%s\n" 0.13.0 nvim-linux-x86_64.tar.gz \
         0000000000000000000000000000000000000000000000000000000000000000
     }
     curl() {
@@ -379,7 +379,7 @@ test_agent_plan_detects_neovim_version_drift() {
     PATH="$fake_bin:/usr/bin:/bin" "$CLI" plan vim --format json >"$output" || return 1
   json_assert "$output" 'value["status"] == "CHANGES_REQUIRED"' || return 1
   json_assert "$output" \
-    'len([item for item in value["changes"] if item["type"] == "CONFIGURE_RUNTIME" and item["resource"] == "neovim@0.12.4"]) == 1' || return 1
+    'len([item for item in value["changes"] if item["type"] == "CONFIGURE_RUNTIME" and item["resource"] == "neovim@0.13.0"]) == 1' || return 1
   json_assert "$output" \
     'set(item["type"] for item in value["requiredApprovals"]) == {"network"}'
 }
@@ -391,7 +391,7 @@ test_agent_plan_detects_missing_tree_sitter_cli() {
   local output="$TEMP_ROOT/tree-sitter-plan.json"
   mkdir -p "$home/.config" "$home/.local/bin" "$fake_bin"
   ln -s "$ROOT_DIR/config/nvim" "$home/.config/nvim"
-  write_fake_nvim "$home/.local/bin/nvim" 0.12.4
+  write_fake_nvim "$home/.local/bin/nvim" 0.13.0
   write_fake_command "$fake_bin/rg"
   write_fake_command "$fake_bin/fd"
   write_fake_command "$fake_bin/cc"
@@ -412,7 +412,7 @@ test_verify_requires_exact_version_and_loads_managed_config() {
   local trace="$TEMP_ROOT/verify.trace"
   mkdir -p "$home/.config" "$home/.local/bin" "$fake_bin"
   ln -s "$ROOT_DIR/config/nvim" "$home/.config/nvim"
-  write_fake_nvim "$home/.local/bin/nvim" 0.12.4 "$trace"
+  write_fake_nvim "$home/.local/bin/nvim" 0.13.0 "$trace"
   printf '%s\n' '#!/usr/bin/env bash' \
     'printf "%s\n" "tree-sitter 0.26.11"' >"$home/.local/bin/tree-sitter"
   chmod +x "$home/.local/bin/tree-sitter"

@@ -81,7 +81,7 @@ write_fake_nvim() {
   mkdir -p "$(dirname "$path")"
   printf '%s\n' '#!/usr/bin/env bash' \
     'if [[ "${1:-}" == "--version" ]]; then' \
-    '  printf "%s\n" "NVIM v0.12.4"' \
+    '  printf "%s\n" "NVIM v0.13.0"' \
     '  exit 0' \
     'fi' \
     '[[ "${MAC_SETUP_NVIM_VERIFY:-}" == "1" ]]' >"$path"
@@ -620,7 +620,7 @@ test_terminal_profile_plan_aggregates_changes_and_approvals() {
   json_assert "$output" \
     'value["members"] == ["shell.zsh", "editor.nvim"]' || return 1
   json_assert "$output" \
-    'set(item["resource"] for item in value["changes"]) >= {"zinit", "neovim@0.12.4", "tree-sitter@0.26.11", "go@1.26.3", "gopls@0.23.0"}' || return 1
+    'set(item["resource"] for item in value["changes"]) >= {"zinit", "neovim@0.13.0", "tree-sitter@0.26.11", "go@1.26.3", "gopls@0.23.0"}' || return 1
   json_assert "$output" \
     'len([item for item in value["changes"] if item["resource"].endswith("/.zshrc")]) == 1' ||
     return 1
