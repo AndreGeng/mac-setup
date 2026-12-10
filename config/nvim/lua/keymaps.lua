@@ -15,7 +15,7 @@ vim.keymap.set('n', '<leader>w', ':w!<cr>', { noremap = true })
 vim.keymap.set('n', '<leader>q', ':q<cr>', { noremap = true })
 
 if vim.fn.has('nvim-0.13') == 1 then
-  vim.keymap.set('n', '<C-D-l>', function()
+  vim.keymap.set('n', '<leader>xc', function()
     local namespace = vim.api.nvim_create_namespace('nvim.multicursor')
     vim.api.nvim_buf_clear_namespace(0, namespace, 0, -1)
   end, { desc = 'Clear multiple cursors' })
