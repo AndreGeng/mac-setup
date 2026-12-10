@@ -14,6 +14,13 @@ vim.keymap.set('n', '<leader>w', ':w!<cr>', { noremap = true })
 -- Smart way to close pane
 vim.keymap.set('n', '<leader>q', ':q<cr>', { noremap = true })
 
+if vim.fn.has('nvim-0.13') == 1 then
+  vim.keymap.set('n', '<C-D-l>', function()
+    local namespace = vim.api.nvim_create_namespace('nvim.multicursor')
+    vim.api.nvim_buf_clear_namespace(0, namespace, 0, -1)
+  end, { desc = 'Clear multiple cursors' })
+end
+
 -- Fast eval
 vim.keymap.set('n', '<leader>en', ':w !node<cr>', { noremap = true })
 vim.keymap.set('n', '<leader>em',
