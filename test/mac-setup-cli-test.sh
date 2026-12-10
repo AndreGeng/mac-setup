@@ -511,7 +511,7 @@ if ("runtime", "bun", "1.3.7") not in records:
     raise SystemExit(1)
 if ("npm", "opencode-ai", "1.19.6", "opencode") not in records:
     raise SystemExit(1)
-if ("npm", "@openai/codex", "0.171.0", "codex") not in records:
+if ("npm", "@openai/codex", "0.175.0", "codex") not in records:
     raise SystemExit(1)
 if len([record for record in records if record[0] == "npm"]) != 10:
     raise SystemExit(1)

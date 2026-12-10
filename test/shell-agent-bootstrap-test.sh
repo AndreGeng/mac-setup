@@ -74,10 +74,10 @@ test_node_manifest_declares_agent_commands() {
     node_manifest_records "$ROOT_DIR" npm
   ')" || return 1
 
-  grep -Fxq 'opencode-ai|1.18.20|opencode' <<<"$output" || return 1
-  grep -Fxq '@openai/codex|0.171.0|codex' <<<"$output" || return 1
-  grep -Fxq 'opencode-ai|1.18.20' <<<"$package_output" || return 1
-  grep -Fxq '@openai/codex|0.171.0' <<<"$package_output"
+  grep -Fxq 'opencode-ai|1.19.6|opencode' <<<"$output" || return 1
+  grep -Fxq '@openai/codex|0.175.0|codex' <<<"$output" || return 1
+  grep -Fxq 'opencode-ai|1.19.6' <<<"$package_output" || return 1
+  grep -Fxq '@openai/codex|0.175.0' <<<"$package_output"
 }
 
 test_node_module_publishes_agent_commands() {
