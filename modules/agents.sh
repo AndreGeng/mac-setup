@@ -1001,7 +1001,8 @@ repair_opencode_deps() {
   # Do not execute dependency lifecycle scripts or copy third-party plugin sources.
   "$bun_path" add --cwd "$directory" --dev --exact --ignore-scripts \
     --force --registry https://registry.npmjs.org "${packages[@]}" || return 1
-  sdk_version="$(node_manifest_version "$REPO_ROOT" npm opencode-ai)" || return 1
+  # These existing plugins import the v1 SDK, independently of the CLI package.
+  sdk_version=1.19.6
   "$bun_path" add --cwd "$directory" --exact --ignore-scripts \
     --registry https://registry.npmjs.org "@opencode-ai/plugin@$sdk_version" || return 1
   # ECC imports its SDK at runtime but publishes it as a devDependency. Put the

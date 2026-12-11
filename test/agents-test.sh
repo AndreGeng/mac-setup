@@ -251,7 +251,7 @@ grep -Fq -- '--force --registry https://registry.npmjs.org' "$home/bun-args"
 grep -Fq -- 'unique-names-generator@4.7.1' "$home/bun-args"
 grep -Fq -- 'zod@4.3.5' "$home/bun-args"
 grep -Fq -- "--cwd $home/.cache/opencode" "$home/bun-args"
-grep -Fq -- '@opencode-ai/plugin@1.18.20' "$home/bun-args"
+grep -Fq -- '@opencode-ai/plugin@1.19.6' "$home/bun-args"
 jq -e '.dependencies.custom == "1.0.0"' "$home/.config/opencode/package.json" >/dev/null
 expect_fail "$TEMP_ROOT/repair-opencode-target.out" \
   run_module "$home" --repair-opencode-deps --only claude

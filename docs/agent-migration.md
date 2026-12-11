@@ -76,9 +76,9 @@ This explicitly uses network access through the managed Bun runtime, merges depe
 declarations into the mutable OpenCode package manifest, and disables lifecycle scripts.
 It re-resolves these fixed versions from the public npm registry for this invocation only,
 so stale private-mirror URLs in the old lockfile cannot block recovery.
-The SDK is aligned to the pinned OpenCode version. If ECC's package cache exists, the same
-SDK is installed in the common OpenCode cache ancestor to supply its missing runtime peer;
-ECC's published source files are not modified.
+The legacy plugins keep their pinned v1 SDK independently of the managed OpenCode v2 CLI.
+If ECC's package cache exists, the same SDK is installed in the common OpenCode cache
+ancestor to supply its missing runtime peer. ECC's published source files are not modified.
 Run the `runtime.node` plan/apply/verify flow first to publish the compatible OpenCode runtime.
 Global npm installs and checks use that runtime's explicit prefix so a user npm prefix cannot
 redirect them into a separate pnpm or Hermes installation.

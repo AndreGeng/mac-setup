@@ -61,7 +61,7 @@ install_nodejs() {
     if ! PATH="$node_root/bin:$PATH" "$npm_bin" --prefix "$node_root" list -g --depth=0 \
       "$package_spec" &>/dev/null 2>&1; then
       log "安装 npm 包: $package_spec" "$GREEN"
-      PATH="$node_root/bin:$PATH" "$npm_bin" --prefix "$node_root" install -g "$package_spec" || return 1
+      install_pinned_global_npm_package "$node_root" "$package_spec" || return 1
     else
       log "npm 包 $package_spec 已安装，跳过" "$YELLOW"
     fi

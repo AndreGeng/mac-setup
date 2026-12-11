@@ -15,7 +15,8 @@ activate_pinned_node_path "$OPENCODE_MODULE_DIR/.." >/dev/null 2>&1 || {
   exit 1
 }
 
-OPENCODE_VERSION="$(node_manifest_version "$OPENCODE_MODULE_DIR/.." npm opencode-ai)" || {
+OPENCODE_PACKAGE='@opencode/cli'
+OPENCODE_VERSION="$(node_manifest_version "$OPENCODE_MODULE_DIR/.." npm "$OPENCODE_PACKAGE")" || {
   log "OpenCode is missing from config/runtime/node.tsv" "$RED"
   exit 1
 }
@@ -25,9 +26,9 @@ if [[ -z "$NPM_BIN" ]]; then
   exit 1
 fi
 NODE_ROOT="$(dirname "$(dirname "$NPM_BIN")")"
-if ! "$NPM_BIN" --prefix "$NODE_ROOT" list -g --depth=0 "opencode-ai@${OPENCODE_VERSION}" >/dev/null 2>&1; then
+if ! "$NPM_BIN" --prefix "$NODE_ROOT" list -g --depth=0 "${OPENCODE_PACKAGE}@${OPENCODE_VERSION}" >/dev/null 2>&1; then
   log "Installing OpenCode ${OPENCODE_VERSION} via pinned npm..." "$YELLOW"
-  "$NPM_BIN" --prefix "$NODE_ROOT" install -g "opencode-ai@${OPENCODE_VERSION}" || exit 1
+  install_pinned_global_npm_package "$NODE_ROOT" "${OPENCODE_PACKAGE}@${OPENCODE_VERSION}" || exit 1
 else
   log "OpenCode ${OPENCODE_VERSION} is already installed" "$GREEN"
 fi

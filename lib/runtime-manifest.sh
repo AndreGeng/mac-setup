@@ -122,6 +122,20 @@ node_manifest_command_records() {
   done <"$manifest"
 }
 
+install_pinned_global_npm_package() {
+  local node_root="$1" package_spec="$2"
+  local -a install_flags=(-g)
+
+  # Both OpenCode packages publish the same command. Permit npm to replace only
+  # the known v1 shim in the managed Node prefix during the package transition.
+  if [[ "$package_spec" == @opencode/cli@* &&
+    "$(readlink "$node_root/bin/opencode" 2>/dev/null)" == ../lib/node_modules/opencode-ai/bin/opencode.exe ]]; then
+    install_flags+=(--force)
+  fi
+  PATH="$node_root/bin:$PATH" "$node_root/bin/npm" --prefix "$node_root" \
+    install "${install_flags[@]}" "$package_spec"
+}
+
 editor_manifest_path() {
   printf '%s\n' "$1/config/runtime/editor.tsv"
 }

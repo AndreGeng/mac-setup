@@ -201,6 +201,7 @@ test_opencode_resolves_pinned_npm_without_shell_activation() {
   local node_root="$TEMP_ROOT/opencode-pinned-node"
   local output="$TEMP_ROOT/opencode-pinned.out"
   mkdir -p "$home/.local/bin" "$node_root/bin"
+  ln -s ../lib/node_modules/opencode-ai/bin/opencode.exe "$node_root/bin/opencode"
   printf '%s\n' '#!/usr/bin/env bash' \
     'if [[ "$*" == "where node@22.23.2" ]]; then' \
     '  printf "%s\n" "$PINNED_NODE_ROOT"' \
@@ -211,8 +212,9 @@ test_opencode_resolves_pinned_npm_without_shell_activation() {
   printf '%s\n' '#!/usr/bin/env bash' \
     '[[ "${1:-}" == "--prefix" && "${2:-}" == "$PINNED_NODE_ROOT" ]] || exit 99' \
     'shift 2' \
-    'if [[ "$*" == "install -g opencode-ai@1.19.6" ]]; then' \
+    'if [[ "$*" == "install -g --force @opencode/cli@2.1.4" ]]; then' \
     '  bin_dir="$(cd "$(dirname "$0")" && pwd)"' \
+    '  unlink "$bin_dir/opencode" || exit 1' \
     '  printf "%s\n" "#!/usr/bin/env bash" "printf \"%s\\n\" test-opencode" >"$bin_dir/opencode"' \
     '  chmod +x "$bin_dir/opencode"' \
     '  exit 0' \
@@ -333,7 +335,7 @@ test_node_module_installs_pinned_bun_runtime() {
     'printf "%s\n" "$*" >>"$NPM_TRACE"' \
     'bin_dir="$(cd "$(dirname "$0")" && pwd)"' \
     'case "$*" in' \
-    '  "install -g opencode-ai@1.19.6") command_name=opencode ;;' \
+    '  "install -g @opencode/cli@2.1.4") command_name=opencode ;;' \
     '  "install -g @openai/codex@0.175.0") command_name=codex ;;' \
     '  *) command_name="" ;;' \
     'esac' \

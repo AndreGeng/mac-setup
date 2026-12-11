@@ -71,7 +71,7 @@ fi
 expected_opencode_version="$({
   # shellcheck source=../../lib/runtime-manifest.sh
   source "$ROOT_DIR/lib/runtime-manifest.sh"
-  node_manifest_version "$ROOT_DIR" npm opencode-ai
+  node_manifest_version "$ROOT_DIR" npm @opencode/cli
 })"
 expected_codex_version="$({
   # shellcheck source=../../lib/runtime-manifest.sh
@@ -80,7 +80,7 @@ expected_codex_version="$({
 })"
 
 run_login_capture agent-versions 120 \
-  '[[ "$(opencode --version)" == '"$expected_opencode_version"' ]] &&
+  '[[ "$(opencode --version)" == "opencode v'"$expected_opencode_version"'" ]] &&
    [[ "$(codex --version)" == "codex-cli '"$expected_codex_version"'" ]]'
 
 printf 'E2E %s Neovim plugins and parsers (%s)\n' "$EXPECTED_PLATFORM" "$PHASE"
