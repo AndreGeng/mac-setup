@@ -8,12 +8,15 @@ trap 'rm -rf "$TEST_DIR"' EXIT
 export REX_NAVIGATION_SCRIPT="$REPO_ROOT/config/rex/vim-navigation.vim"
 export REX_NAVIGATION_TEST_LOG="$TEST_DIR/argv"
 export REX_NAVIGATION_TEST_ERRORS="$TEST_DIR/errors"
-export REX_SESSION='session:rex-navigation-test'
+unset REX_SESSION HERDR_ENV TMUX
+export REX_BLOCK='block:rex-navigation-test'
 export REX_SERVER='unix:///tmp/rex navigation test.sock'
 export REX_BIN_DIR="$TEST_DIR/rex bin"
 export NVIM_LOG_FILE="$TEST_DIR/nvim.log"
+export REX_NVIM_NAVIGATOR="$REPO_ROOT/config/nvim/lua/plugins/tmux-navigator.lua"
+export REX_NVIM_LOADER="$REPO_ROOT/config/nvim/after/plugin/rex-navigation.vim"
 mkdir -p "$REX_BIN_DIR"
-cat > "$REX_BIN_DIR/rex" <<'FAKE_REX'
+cat >"$REX_BIN_DIR/rex" <<'FAKE_REX'
 #!/bin/sh
 printf '%s\n' "$@" >> "$REX_NAVIGATION_TEST_LOG"
 FAKE_REX
@@ -24,8 +27,8 @@ for editor in vim nvim; do
   if ! command -v "$editor" >/dev/null 2>&1; then
     continue
   fi
-  : > "$REX_NAVIGATION_TEST_LOG"
-  : > "$REX_NAVIGATION_TEST_ERRORS"
+  : >"$REX_NAVIGATION_TEST_LOG"
+  : >"$REX_NAVIGATION_TEST_ERRORS"
   if [[ "$editor" == nvim ]]; then
     command_line=(nvim --headless -u NONE -i NONE -n)
   else

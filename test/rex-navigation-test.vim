@@ -1,10 +1,24 @@
-execute 'source ' . fnameescape($REX_NAVIGATION_SCRIPT)
+if has('nvim')
+  lua dofile(vim.env.REX_NVIM_NAVIGATOR)[1].config()
+  execute 'source ' . fnameescape($REX_NVIM_LOADER)
+else
+  execute 'source ' . fnameescape($REX_NAVIGATION_SCRIPT)
+endif
+
+function! s:Navigate(key) abort
+  if has('nvim')
+    call luaeval('vim.fn.maparg("<C-" .. _A .. ">", "n", false, true).callback()', a:key)
+  else
+    execute 'normal ' . eval('"\<C-' . a:key . '>"')
+  endif
+endfunction
+
 for [key, direction] in items({'h': 'left', 'j': 'down', 'k': 'up', 'l': 'right'})
   only
   let before = len(readfile($REX_NAVIGATION_TEST_LOG))
-  call RexNavigate(key)
+  call s:Navigate(key)
   let actual = readfile($REX_NAVIGATION_TEST_LOG)[before:]
-  call assert_equal(['-S', $REX_SERVER, 'focus', '-s', $REX_SESSION, direction], actual)
+  call assert_equal(['-S', $REX_SERVER, 'focus', '-s', $REX_BLOCK, direction], actual)
 endfor
 
 only
@@ -14,9 +28,9 @@ let left = win_getid()
 wincmd l
 let right = win_getid()
 let before = len(readfile($REX_NAVIGATION_TEST_LOG))
-call RexNavigate('h')
+call s:Navigate('h')
 call assert_equal(left, win_getid())
-call RexNavigate('l')
+call s:Navigate('l')
 call assert_equal(right, win_getid())
 call assert_equal(before, len(readfile($REX_NAVIGATION_TEST_LOG)))
 
@@ -26,18 +40,29 @@ wincmd k
 let top = win_getid()
 wincmd j
 let bottom = win_getid()
-call RexNavigate('k')
+call s:Navigate('k')
 call assert_equal(top, win_getid())
-call RexNavigate('j')
+call s:Navigate('j')
 call assert_equal(bottom, win_getid())
 call assert_equal(before, len(readfile($REX_NAVIGATION_TEST_LOG)))
 for key in ['h', 'j', 'k', 'l']
-  call assert_match('RexNavigate', maparg('<C-' . key . '>', 'n'))
+  if has('nvim')
+    call assert_false(empty(maparg('<C-' . key . '>', 't', 0, 1)))
+  else
+    call assert_match('RexNavigate', maparg('<C-' . key . '>', 'n'))
+  endif
 endfor
 
 " Reject unsupported directions without executing a command.
-call RexNavigate('x')
+call RexFocus('x')
 call assert_equal(before, len(readfile($REX_NAVIGATION_TEST_LOG)))
+
+" Older Rex terminals may supply only a session ID.
+let $REX_BLOCK = ''
+let $REX_SESSION = 'session:legacy-test'
+call RexFocus('l')
+call assert_equal(['-S', $REX_SERVER, 'focus', '-s', $REX_SESSION, 'right'],
+      \ readfile($REX_NAVIGATION_TEST_LOG)[before:])
 
 " Sourcing the integration outside Rex must not change existing mappings.
 let $REX_SESSION = ''

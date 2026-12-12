@@ -31,6 +31,8 @@ return {
 
         if vim.env.HERDR_ENV == '1' and vim.fn.executable('herdr') == 1 then
           vim.fn.jobstart({ 'herdr', 'pane', 'focus', '--direction', direction }, { detach = true })
+        elseif vim.fn.exists('*RexFocus') == 1 then
+          vim.fn.RexFocus(vim_direction)
         else
           vim.cmd(tmux_command)
         end

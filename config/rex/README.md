@@ -12,8 +12,8 @@ Neovim configuration is installed. For standalone Vim, publish
 The loaders resolve the shared script from this checkout, then fall back to the
 installed Rex configuration. They do nothing when the shared script is absent.
 
-Reload Config in Rex after installing `init.lua`. Restart Vim/Neovim or run
-`:source ~/.config/rex/vim-navigation.vim` in an already-running editor.
+Reload Config in Rex after installing `init.lua`. Restart Vim/Neovim to load
+the navigator.
 
 ## Shortcuts
 
@@ -35,16 +35,17 @@ A `→` means release the prefix before pressing the next key.
 | Cmd+k | Rex session picker |
 
 When Vim, Neovim, or vimdiff is in the foreground, Rex sends Ctrl+h/j/k/l to
-that editor. In normal mode the shared Vim script first tries `wincmd`; if the
-window did not change, it calls `rex focus` in the corresponding direction using
-that terminal's `REX_SERVER` and `REX_SESSION`. Neither layer wraps at an edge.
+that editor. In normal mode and Neovim terminal mode the navigator first tries
+`wincmd`; if the window did not change, it calls `rex focus` in that direction.
+It uses the originating terminal's `REX_SERVER` and `REX_BLOCK`, falling back to
+`REX_SESSION` on older versions of Rex. Neither layer wraps at an edge.
 In other programs Rex switches panes directly. If Rex cannot identify the
 foreground program, it preserves terminal input.
 
-Vim integration activates only inside Rex and overrides these four normal-mode
-mappings. It does not add insert-mode or terminal-mode mappings. The `rex` CLI
-must be available through `REX_BIN_DIR` or PATH. Other Rex defaults remain
-available, including Cmd+T for a new tab and Option+Cmd+arrows for pane focus.
+Standalone Vim maps the four keys in normal mode inside Rex. The repository's
+Neovim configuration uses the same normal and terminal-mode mappings for Rex,
+Herdr, and tmux. The `rex` CLI must be available through `REX_BIN_DIR` or PATH.
+Cmd+T opens a new tab and Option+Cmd+arrows focuses adjacent panes.
 
 ## Verification
 
